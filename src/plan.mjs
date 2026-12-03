@@ -11,6 +11,9 @@ import { TYPES, TYPE_NAMES } from './types/index.mjs';
 
 export const NATURAL_KEYS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 
+/** Default generation is still the historical T1+T2 set; T3 is opt-in. */
+export const DEFAULT_TYPES = ['T1', 'T2'];
+
 /**
  * What `generate` produces with no flags: the historical 1253-exercise set.
  * Not a cartesian product, hence two explicit targets.
@@ -39,7 +42,7 @@ function resolveTargets({ keys, modes }) {
  * @returns {{ exercises: Exercise[], skipped: Skip[] }}
  */
 export function buildPlan({ keys, modes, types } = {}) {
-  const typeList = types?.length ? types : TYPE_NAMES;
+  const typeList = types?.length ? types : DEFAULT_TYPES;
   for (const t of typeList) {
     if (!TYPES[t]) throw new Error(`未知类型 "${t}"；可用：${TYPE_NAMES.join(', ')}`);
   }
@@ -68,6 +71,7 @@ export function buildPlan({ keys, modes, types } = {}) {
         for (let interval = 2; interval <= 8; interval++) {
           for (const type of typeList) {
             const spec = TYPES[type];
+            if (spec.intervals && !spec.intervals.includes(interval)) continue;
             for (const slot of spec.slots(chain)) {
               exercises.push({
                 id: spec.name(keyName, mode, interval, slot.id),

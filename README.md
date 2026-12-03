@@ -68,14 +68,18 @@ SKIP G# Ionian: 调号需要 8 个升号（alphaTab 上限 7）；请改用等�
 
 拒绝是按（主音, 调式）组合判定的：`G# Ionian` 不行，但 `G# Dorian`（相对大调 F#，6 升）可以。
 
-### 加一种练习类型（T3）
+### T3 练习类型（已实现，opt-in）
 
-只动 `src/types/` 一个目录：
+T3 已实现（`src/core/t3.mjs` + `src/types/t3.mjs`），默认仍只生成 T1+T2；用 `--types T3` 生成：
 
-1. 新建 `src/types/t3.mjs`，导出 `label` / `slots` / `name` / `notes` 四项（照 `t1.mjs` 抄结构）。
-2. 在 `src/types/index.mjs` 的 `TYPES` 里加一行。
+```bash
+node src/cli.mjs generate --types T3 --out dist-t3
+node src/cli.mjs validate --root dist-t3 --types T3
+```
 
-之后 generate / validate / manifest 会自动识别 T3，不需要改其它文件——测试里有一条用例专门守这个约束。
+首版覆盖 i2–i6（i7/i8 的 W3 变体待补，见 SPEC §10）；`--types T3` 可与 `--keys/--modes` 组合。默认生成仍是 1253 条，测试里有用例守住这一点。
+
+新增其它练习类型仍只需：`src/types/<t>.mjs` 导出 `label` / `slots` / `name` / `notes`（可带 `intervals` 限制支持的 iN），再在 `src/types/index.mjs` 的 `TYPES` 里加一行。
 
 ### 加一种调式
 

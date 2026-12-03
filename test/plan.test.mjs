@@ -43,17 +43,13 @@ test('unknown type / mode / key throw with the valid set listed', () => {
   assert.throws(() => buildPlan({ keys: ['H'] }), /C#|合法/);
 });
 
-test('a new T3 registered in the type registry flows through plan', async () => {
-  const { TYPES } = await import('../src/types/index.mjs');
-  TYPES.T3 = {
-    label: 'stub',
-    slots: (c) => [{ id: c[0].id, from: [c[0].id] }],
-    name: (k, m, i, s) => `${k}-${m}-i${i}-${s}-T3`,
-    notes: (pos, slot, i) => TYPES.T1.notes(pos, slot, i),
-  };
-  try {
-    const { exercises } = buildPlan({ keys: ['C'], modes: ['Ionian'], types: ['T3'] });
-    assert.ok(exercises.length > 0);
-    assert.ok(exercises.every((e) => e.type === 'T3'));
-  } finally { delete TYPES.T3; }
+test('default plan does not include T3', () => {
+  assert.ok(buildPlan().exercises.every((e) => e.type !== 'T3'));
+});
+
+test('T3 is opt-in: 6 pairs x i2-i6 = 30 exercises for C Ionian', () => {
+  const { exercises } = buildPlan({ keys: ['C'], modes: ['Ionian'], types: ['T3'] });
+  assert.equal(exercises.length, 30);
+  assert.ok(exercises.every((e) => e.type === 'T3'));
+  assert.ok(exercises.every((e) => e.interval >= 2 && e.interval <= 6));
 });
